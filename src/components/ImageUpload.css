@@ -1,0 +1,165 @@
+.upload-container {
+  flex: 1;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.upload-hero {
+  text-align: center;
+  padding: 8px 0;
+}
+
+.upload-icon-wrap {
+  display: inline-flex;
+  margin-bottom: 16px;
+}
+
+.upload-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1a1030;
+  margin-bottom: 8px;
+}
+
+.upload-desc {
+  font-size: 14px;
+  color: #9b8fc0;
+  line-height: 1.5;
+}
+
+/* Drop Zone */
+.drop-zone {
+  border: 2px dashed #c4b8e0;
+  border-radius: 20px;
+  padding: 32px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: #faf8ff;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.drop-zone:hover,
+.drop-zone:focus-visible {
+  border-color: #9b5de5;
+  background: #f5f0ff;
+  outline: none;
+}
+
+.drop-zone.drag-over {
+  border-color: #6c3ce6;
+  background: #ede8ff;
+  transform: scale(1.01);
+}
+
+.drop-zone-text {
+  font-size: 15px;
+  color: #9b8fc0;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.drop-zone-text small {
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+/* Action buttons */
+.upload-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.upload-btn {
+  width: 100%;
+  font-size: 16px;
+  padding: 16px;
+}
+
+.upload-hint {
+  text-align: center;
+  font-size: 13px;
+  color: #9b8fc0;
+}
+
+/* Scanning state */
+.scanning-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 40px 20px;
+}
+
+.scan-animation {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scan-line {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #9b5de5, transparent);
+  animation: scan 1.6s ease-in-out infinite;
+  border-radius: 2px;
+}
+
+@keyframes scan {
+  0% { top: 10px; opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { top: 70px; opacity: 0; }
+}
+
+.scan-label {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1a1030;
+}
+
+.progress-bar {
+  width: 200px;
+  height: 6px;
+  background: #e9e4f8;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #6c3ce6, #9b5de5);
+  border-radius: 3px;
+  transition: width 0.3s;
+}
+
+.progress-pct {
+  font-size: 14px;
+  color: #9b8fc0;
+  font-weight: 600;
+}
+
+/* Error state */
+.error-state {
+  text-align: center;
+  padding: 32px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+  color: #e74c3c;
+}

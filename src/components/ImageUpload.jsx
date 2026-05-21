@@ -4,21 +4,28 @@ import './ImageUpload.css'
 
 const NUMBER_PATTERN = /^-?\d+(\.\d+)?$/
 
-function parseDetectedNumbers(words) {
+function parseFromTsv(tsv) {
+  if (!tsv || typeof tsv !== 'string') return []
   const numbers = []
-  for (const word of words) {
-    const clean = word.text.replace(/[,]/g, '').trim()
-    if (NUMBER_PATTERN.test(clean)) {
-      const value = parseFloat(clean)
-      if (!isNaN(value)) {
-        numbers.push({
-          id: `${word.bbox.x0}-${word.bbox.y0}-${Math.random()}`,
-          value,
-          text: word.text.trim(),
-          bbox: word.bbox,
-        })
-      }
-    }
+  const lines = tsv.split('\n').slice(1) // skip header
+  for (const line of lines) {
+    const cols = line.split('\t')
+    if (cols.length < 12) continue
+    const [level, , , , , , left, top, width, height, conf, text] = cols
+    if (parseInt(level) !== 5) continue // level 5 = word
+    const clean = (text || '').replace(/[,]/g, '').trim()
+    if (!NUMBER_PATTERN.test(clean)) continue
+    const value = parseFloat(clean)
+    if (isNaN(value)) continue
+    const x0 = parseInt(left), y0 = parseInt(top)
+    const x1 = x0 + parseInt(width), y1 = y0 + parseInt(height)
+    numbers.push({
+      id: `${x0}-${y0}-${Math.random()}`,
+      value,
+      text: text.trim(),
+      bbox: { x0, y0, x1, y1 },
+      conf: parseInt(conf),
+    })
   }
   return numbers
 }
@@ -39,20 +46,26 @@ export default function ImageUpload({ onImageReady }) {
     reader.onload = async (e) => {
       const imgData = e.target.result
       try {
+        const base = window.location.origin
         const worker = await createWorker('eng', 1, {
+          workerPath: `${base}/tesseract-worker.min.js`,
+          corePath: `${base}/tesseract-core-lstm.js`,
+          langPath: `${base}/tessdata`,
+          workerBlobURL: false,
           logger: (m) => {
             if (m.status === 'recognizing text') {
               setProgress(Math.round(m.progress * 100))
             }
           },
         })
-        const { data } = await worker.recognize(imgData)
+        const { data } = await worker.recognize(imgData, {}, { tsv: true })
         await worker.terminate()
 
-        const numbers = parseDetectedNumbers(data.words)
+        const numbers = parseFromTsv(data?.tsv)
         setStatus('done')
         onImageReady(imgData, numbers)
-      } catch {
+      } catch (err) {
+        console.error('[NumSum OCR error]', err)
         setStatus('error')
       }
     }
